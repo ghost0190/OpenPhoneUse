@@ -154,6 +154,7 @@ class VoiceStateTest {
     @Test fun languageFollowsTheVoiceSettingThenTheDevice() {
         assertEquals("ko-KR", speechLanguageTag(VoiceLanguage.KOREAN, Locale.US))
         assertEquals("en-US", speechLanguageTag(VoiceLanguage.ENGLISH, Locale.KOREA))
+        assertEquals("zh-CN", speechLanguageTag(VoiceLanguage.CHINESE, Locale.US))
         assertEquals("ja-JP", speechLanguageTag(VoiceLanguage.SYSTEM, Locale.JAPAN))
     }
 

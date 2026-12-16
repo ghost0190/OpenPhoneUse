@@ -27,7 +27,7 @@ private fun Context.micAllowed() = checkSelfPermission(Manifest.permission.RECOR
 @Composable
 internal fun AlarmVoiceSetting(row: @Composable (Boolean, (Boolean) -> Unit) -> Unit) {
     val context = LocalContext.current
-    if (Build.VERSION.SDK_INT < 31 || Lang.arabic) return
+    if (Build.VERSION.SDK_INT < 31 || Lang.arabic || Lang.chinese) return
     var enabled by remember { mutableStateOf(context.preferences().getBoolean("enabled", false) && context.micAllowed()) }
     fun update(value: Boolean) {
         enabled = value

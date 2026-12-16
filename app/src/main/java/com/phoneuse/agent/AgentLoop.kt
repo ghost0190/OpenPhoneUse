@@ -807,7 +807,12 @@ class AgentLoop(
     private fun describe(
         call: InputItem.FunctionCall, current: CompressedScreen?, korean: Boolean = Lang.korean, chatLabel: Boolean = true,
     ): String {
-        val verb = VERBS[call.name]?.let { if (korean) it.second else it.first } ?: call.name
+        val englishVerb = VERBS[call.name]?.first ?: call.name
+        val verb = when {
+            korean -> VERBS[call.name]?.second ?: call.name
+            Lang.chinese -> com.phoneuse.i18n.ChineseStrings.translate(englishVerb)
+            else -> englishVerb
+        }
         val args = try {
             Json.parseToJsonElement(call.argumentsJson) as? JsonObject
         } catch (e: Exception) {
@@ -818,7 +823,10 @@ class AgentLoop(
             val uri = (args?.get("uri") as? JsonPrimitive)?.content.orEmpty()
             return openLinkHost(uri)?.let { "$label · $it" } ?: label
         }
-        if (call.name == "set_volume") return ControlsModule.volumeLabel(args, korean)
+        if (call.name == "set_volume") {
+            if (!korean && Lang.chinese) return verb
+            return ControlsModule.volumeLabel(args, korean)
+        }
         val target = args?.let { a ->
             (a["index"] as? JsonPrimitive)?.intOrNull?.let { current?.labels?.get(it) }
                 ?: TARGET_KEYS.firstNotNullOfOrNull { k -> (a[k] as? JsonPrimitive)?.content?.takeIf { it.isNotBlank() } }
