@@ -39,14 +39,14 @@ class AlarmTool(
     private val now: () -> ZonedDateTime = ZonedDateTime::now,
 ) {
     fun next(): PhoneReply {
-        val at = source.next()?.withZoneSameInstant(now().zone) ?: return PhoneReply.Ok("예약된 알람 없음")
+        val at = source.next()?.withZoneSameInstant(now().zone) ?: return PhoneReply.Ok(tr("No scheduled alarms", "예약된 알람 없음"))
         val today = now().toLocalDate()
         val day = when (at.toLocalDate()) {
-            today -> "오늘 "
-            today.plusDays(1) -> "내일 "
+            today -> tr("Today ", "오늘 ")
+            today.plusDays(1) -> tr("Tomorrow ", "내일 ")
             else -> ""
         }
-        val weekday = at.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.KOREAN)
+        val weekday = at.dayOfWeek.getDisplayName(TextStyle.SHORT, when { Lang.korean -> Locale.KOREAN; Lang.chinese -> Locale.SIMPLIFIED_CHINESE; else -> Locale.ENGLISH })
         return PhoneReply.Ok("${hm(at.hour, at.minute)} ($day${at.monthValue}/${at.dayOfMonth} $weekday)")
     }
 

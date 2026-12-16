@@ -94,4 +94,36 @@ class ChineseTest {
         assertTrue(BriefingText.WEATHER_INSTRUCTIONS.contains("Simplified Chinese"))
         assertEquals("手机报告当前为 静音 模式。", ChineseStrings.translate("The phone reported silent mode."))
     }
+
+    @Test fun storedNativeSummariesRemainReadableAfterLanguageChange() {
+        Lang.korean = false
+        Lang.arabic = false
+        Lang.chinese = false
+        val text = "First line\nSecond line"
+        val sms = com.phoneuse.phone.SmsTool.confirmSummary("123456789", text)
+        val timer = com.phoneuse.phone.AlarmTool.timerSummary(60, "Tea")
+        Lang.chinese = true
+        val card = confirmCopy(RiskCategory.SEND, sms)
+        assertEquals("确认短信", card.kicker)
+        assertEquals(listOf(text), card.details)
+        assertTrue(card.question.contains("123456789"))
+        val timerCard = confirmCopy(RiskCategory.CHANGE, timer)
+        assertEquals("确认计时器", timerCard.kicker)
+        assertEquals(listOf("Tea"), timerCard.details)
+        val chineseSms = com.phoneuse.phone.SmsTool.confirmSummary("123456789", text)
+        Lang.chinese = false
+        assertEquals(listOf(text), confirmCopy(RiskCategory.SEND, chineseSms).details)
+        // An ordinary text with the same label but no private marker must stay generic.
+        assertEquals("Confirm send", confirmCopy(RiskCategory.SEND, "Send text → 123456789\nhi").kicker)
+    }
+
+    @Test fun indirectLabelsAreTranslated() {
+        Lang.korean = false
+        Lang.arabic = false
+        Lang.chinese = true
+        assertEquals("待办事项", com.phoneuse.memory.MemoryKind.TODO.label)
+        assertEquals("收到通知时", com.phoneuse.routine.TriggerKind.NOTIFICATION.label)
+        assertEquals("仅发送通知", com.phoneuse.routine.ActionKind.NOTIFY.label)
+        assertEquals("输入 1,200 token，输出 34 token", ChineseStrings.translate("1,200 tokens in, 34 out"))
+    }
 }

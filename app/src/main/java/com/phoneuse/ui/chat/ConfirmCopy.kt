@@ -2,10 +2,8 @@ package com.phoneuse.ui.chat
 
 import com.phoneuse.agent.FileModule
 import com.phoneuse.i18n.tr
-import com.phoneuse.phone.AlarmTool
-import com.phoneuse.phone.CallTool
-import com.phoneuse.phone.ContactAdder
-import com.phoneuse.phone.SmsTool
+import com.phoneuse.i18n.ChineseStrings
+import com.phoneuse.i18n.ArabicStrings
 import com.phoneuse.risk.RiskCategory
 
 /** Wording of a confirmation card, shared by the chat screen and the overlay. */
@@ -21,6 +19,11 @@ data class ConfirmCopy(
     val allowLabel: String,
 )
 
+/** Native summaries may have been persisted before the user changed the app language. */
+private fun nativePrefix(summary: String, marker: String, en: String, ko: String): String? =
+    listOf(en, ko, ChineseStrings.translate(en), ArabicStrings.translate(en))
+        .asSequence().map { marker + it }.firstOrNull { summary.startsWith(it) }
+
 fun confirmCopy(category: RiskCategory, summary: String): ConfirmCopy {
     val trash = if (category == RiskCategory.DELETE) FileModule.parseTrash(summary) else null
     if (trash != null) {
@@ -35,9 +38,10 @@ fun confirmCopy(category: RiskCategory, summary: String): ConfirmCopy {
             allowLabel = tr("Move to trash", "휴지통으로 옮기기"),
         )
     }
-    if (category == RiskCategory.SEND && summary.startsWith(SmsTool.CONFIRM_PREFIX)) {
+    val smsPrefix = if (category == RiskCategory.SEND) nativePrefix(summary, "\uE000", "Send text → ", "문자 보내기 → ") else null
+    if (smsPrefix != null) {
         // Who it goes to (the number, or "name (number)"), then the whole text as it will go out (the details box scrolls).
-        val rest = summary.removePrefix(SmsTool.CONFIRM_PREFIX)
+        val rest = summary.removePrefix(smsPrefix)
         val to = rest.substringBefore('\n').trim()
         val named = to.any(Char::isLetter)
         val body = rest.substringAfter('\n', "")
@@ -50,8 +54,9 @@ fun confirmCopy(category: RiskCategory, summary: String): ConfirmCopy {
             allowLabel = tr("Send", "보내기"),
         )
     }
-    if (category == RiskCategory.SEND && summary.startsWith(CallTool.CONFIRM_PREFIX)) {
-        val rest = summary.removePrefix(CallTool.CONFIRM_PREFIX)
+    val callPrefix = if (category == RiskCategory.SEND) nativePrefix(summary, "\uE003", "Call → ", "전화 걸기 → ") else null
+    if (callPrefix != null) {
+        val rest = summary.removePrefix(callPrefix)
         val number = rest.substringBefore('\n').trim()
         val name = rest.substringAfter('\n', "").trim()
         return ConfirmCopy(
@@ -63,9 +68,10 @@ fun confirmCopy(category: RiskCategory, summary: String): ConfirmCopy {
             allowLabel = tr("Call", "전화 걸기"),
         )
     }
-    if (category == RiskCategory.CHANGE && summary.startsWith(AlarmTool.ALARM_PREFIX)) {
+    val alarmPrefix = if (category == RiskCategory.CHANGE) nativePrefix(summary, "\uE001", "Set alarm: ", "알람 설정: ") else null
+    if (alarmPrefix != null) {
         // The time, then the repeat days and the name when there are any.
-        val lines = summary.removePrefix(AlarmTool.ALARM_PREFIX).split('\n').map { it.trim() }
+        val lines = summary.removePrefix(alarmPrefix).split('\n').map { it.trim() }
         val time = lines.first()
         return ConfirmCopy(
             kicker = tr("Confirm alarm", "알람 확인"),
@@ -76,8 +82,9 @@ fun confirmCopy(category: RiskCategory, summary: String): ConfirmCopy {
             allowLabel = tr("Set", "맞추기"),
         )
     }
-    if (category == RiskCategory.CHANGE && summary.startsWith(AlarmTool.TIMER_PREFIX)) {
-        val lines = summary.removePrefix(AlarmTool.TIMER_PREFIX).split('\n').map { it.trim() }
+    val timerPrefix = if (category == RiskCategory.CHANGE) nativePrefix(summary, "\uE002", "Start timer: ", "타이머 시작: ") else null
+    if (timerPrefix != null) {
+        val lines = summary.removePrefix(timerPrefix).split('\n').map { it.trim() }
         val length = lines.first()
         return ConfirmCopy(
             kicker = tr("Confirm timer", "타이머 확인"),
@@ -88,11 +95,12 @@ fun confirmCopy(category: RiskCategory, summary: String): ConfirmCopy {
             allowLabel = tr("Start", "시작"),
         )
     }
-    if (category == RiskCategory.CHANGE && summary.startsWith(ContactAdder.CONFIRM_PREFIX)) {
+    val contactPrefix = if (category == RiskCategory.CHANGE) nativePrefix(summary, "\uE004", "Save contact → ", "연락처 저장 → ") else null
+    if (contactPrefix != null) {
         return ConfirmCopy(
             kicker = tr("Confirm new contact", "연락처 저장 확인"),
             question = tr("Save this contact?", "이 연락처를 저장할까요?"),
-            details = summary.removePrefix(ContactAdder.CONFIRM_PREFIX).split('\n').map { it.trim() }.filter { it.isNotEmpty() },
+            details = summary.removePrefix(contactPrefix).split('\n').map { it.trim() }.filter { it.isNotEmpty() },
             monoDetails = false,
             note = null,
             allowLabel = tr("Save", "저장"),
