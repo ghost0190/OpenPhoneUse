@@ -1,6 +1,17 @@
 package com.phoneuse.i18n
 
 import java.util.Locale
+import java.time.DayOfWeek
+import com.phoneuse.agent.FileModule
+import com.phoneuse.cards.CardActions
+import com.phoneuse.cards.PhotosCard
+import com.phoneuse.phone.ConfirmGate
+import com.phoneuse.phone.ConfirmKind
+import com.phoneuse.phone.RunTrigger
+import com.phoneuse.routine.RoutineText
+import com.phoneuse.proactive.BriefingText
+import com.phoneuse.ui.chat.confirmCopy
+import com.phoneuse.risk.RiskCategory
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Test
@@ -49,5 +60,38 @@ class ChineseTest {
         assertEquals("将 2 个文件移至回收站？", ChineseStrings.translate("Move 2 files to the trash?"))
         Lang.chinese = false
         assertEquals("Settings", tr("Settings", "설정"))
+    }
+
+    @Test fun chineseCardActionsKeepTheirOriginalAuthorizationRules() {
+        Lang.korean = false
+        Lang.arabic = false
+        Lang.chinese = true
+        val event = RunTrigger.CardButton(CardActions.saveEvent().text)
+        assertEquals("按原样保存此日程", event.prompt)
+        assertNull(ConfirmGate.refusal(ConfirmKind.EVENT, event, tainted = false))
+        assertNotNull(ConfirmGate.refusal(ConfirmKind.EVENT, event, tainted = true))
+        val photos = PhotosCard("test", listOf("content://a", "content://b", "content://c"))
+        for (selected in listOf(emptySet<String>(), setOf("content://a", "content://c"))) {
+            val button = RunTrigger.CardButton(CardActions.makeAlbum(photos, selected).text)
+            assertNull(ConfirmGate.refusal(ConfirmKind.ALBUM, button, tainted = false))
+            assertNotNull(ConfirmGate.refusal(ConfirmKind.ALBUM, button, tainted = true))
+        }
+        assertNotNull(ConfirmGate.refusal(ConfirmKind.ALBUM, RunTrigger.Other, tainted = false))
+        assertNotNull(ConfirmGate.refusal(ConfirmKind.ALBUM, RunTrigger.CardButton("用照片 1 创建相册并发送"), tainted = false))
+    }
+
+    @Test fun chineseTrashConfirmationAndRoutineDetails() {
+        Lang.korean = false
+        Lang.arabic = false
+        Lang.chinese = true
+        val paths = (1..7).map { "Download/$it.txt" }
+        val summary = FileModule.trashSummary(paths)
+        assertEquals(paths.take(5) to 2, FileModule.parseTrash(summary))
+        assertEquals("将 7 个文件移至回收站？", confirmCopy(RiskCategory.DELETE, summary).question)
+        assertEquals("周一", RoutineText.dayLabel(DayOfWeek.MONDAY))
+        assertEquals("每周一", RoutineText.days(setOf(DayOfWeek.MONDAY)))
+        assertEquals("2 小时", RoutineText.minutes(120))
+        assertTrue(BriefingText.WEATHER_INSTRUCTIONS.contains("Simplified Chinese"))
+        assertEquals("手机报告当前为 静音 模式。", ChineseStrings.translate("The phone reported silent mode."))
     }
 }

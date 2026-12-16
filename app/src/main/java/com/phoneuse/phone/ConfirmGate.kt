@@ -26,7 +26,7 @@ enum class ConfirmKind { EVENT, ALBUM }
  * model showed with show_card in this run never confirms itself.
  */
 object ConfirmGate {
-    private val ALBUM_SOME = Regex("""사진 \d+(?:, \d+)*번으로 앨범 만들어줘|Make an album from photos \d+(?:, \d+)*""")
+    private val ALBUM_SOME = Regex("""사진 \d+(?:, \d+)*번으로 앨범 만들어줘|Make an album from photos \d+(?:, \d+)*|用照片 \d+(?:, \d+)* 创建相册""")
 
     /** Null when allowed, else the reason given back to the model. */
     /**
@@ -54,6 +54,6 @@ object ConfirmGate {
 
     private fun isOwnButton(kind: ConfirmKind, prompt: String): Boolean = when (kind) {
         ConfirmKind.EVENT -> prompt in CardActions.saveEventTexts
-        ConfirmKind.ALBUM -> prompt == CardActions.ALBUM_ALL_KO || prompt == CardActions.ALBUM_ALL_EN || ALBUM_SOME.matches(prompt)
+        ConfirmKind.ALBUM -> prompt == CardActions.ALBUM_ALL_KO || prompt == CardActions.ALBUM_ALL_EN || prompt == CardActions.ALBUM_ALL_ZH || ALBUM_SOME.matches(prompt)
     }
 }

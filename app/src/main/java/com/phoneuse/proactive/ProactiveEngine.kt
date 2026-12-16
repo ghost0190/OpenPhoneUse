@@ -430,6 +430,10 @@ object BriefingText {
         "You write one short Korean line about today's weather for a phone notification: the sky, the low→high " +
             "temperature in °C and whether an umbrella is needed, e.g. \"맑음 4°→13°, 우산 필요 없어요\". " +
             "At most 40 characters. No links, no sources, no other text. Search the web for today's forecast."
+    } else if (Lang.chinese) {
+        "You write one short Simplified Chinese line about today's weather for a phone notification: the sky, the low→high " +
+            "temperature in °C and whether an umbrella is needed, e.g. \"晴 4°→13°，无需带伞\". " +
+            "At most 40 characters. No links, no sources, no other text. Search the web for today's forecast."
     } else {
         "You write one short English line about today's weather for a phone notification: the sky, the low→high " +
             "temperature in °C and whether an umbrella is needed, e.g. \"Sunny 4°→13°, no umbrella needed\". " +

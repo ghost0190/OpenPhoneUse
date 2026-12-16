@@ -1103,9 +1103,43 @@ object ChineseStrings {
         "trigger.lat/lng is missing (the place's coordinates)" to "缺少 trigger.lat/lng（地点坐标）",
         "trigger.minutes is missing" to "缺少 trigger.minutes",
         "trigger.name is empty" to "trigger.name 为空",
+        "Save this event as is" to "按原样保存此日程",
+        "Make an album from all these photos" to "用所有这些照片创建相册",
+        "Move to trash: " to "移至回收站：",
+        "Give me today's weather, schedule, parcels and overnight notifications at a glance" to "概览今日天气、日程、快递及夜间通知",
+        "Summarize the notifications that need a reply" to "总结需要回复的通知",
+        "Mon" to "周一",
+        "Tue" to "周二",
+        "Wed" to "周三",
+        "Thu" to "周四",
+        "Fri" to "周五",
+        "Sat" to "周六",
+        "Sun" to "周日",
+        "Mondays" to "每周一",
+        "Tuesdays" to "每周二",
+        "Wednesdays" to "每周三",
+        "Thursdays" to "每周四",
+        "Fridays" to "每周五",
+        "Saturdays" to "每周六",
+        "Sundays" to "每周日",
     )
 
     private val templates: List<Pair<Regex, (MatchResult) -> String>> = listOf(
+        Regex("(\\d+) hours?") to { m: MatchResult -> m.groupValues[1] + " 小时" },
+        Regex("(\\d+) on") to { m: MatchResult -> "已开启 " + m.groupValues[1] + " 项" },
+        Regex("Write a text telling them my arrival time for this route(.*)") to { m: MatchResult -> "撰写一条短信，告知对方此次路线的预计到达时间" + m.groupValues[1] },
+        Regex("Summary '(.*)' item (\\d+): (.*)") to { m: MatchResult -> "摘要“" + m.groupValues[1] + "”第 " + m.groupValues[2] + " 项：" + m.groupValues[3] },
+        Regex("photo (\\d+) on the '(.*)' card") to { m: MatchResult -> "“" + m.groupValues[2] + "”卡片中的第 " + m.groupValues[1] + " 张照片" },
+        Regex("(\\d+) parcels? arriving today\\.") to { m: MatchResult -> "今天有 " + m.groupValues[1] + " 件快递送达。" },
+        Regex("(\\d+) messages? needs? a reply from overnight\\.") to { m: MatchResult -> "夜间收到 " + m.groupValues[1] + " 条待回复消息。" },
+        Regex("“(.+)” · (\\d+) times this week, in the morning") to { m: MatchResult -> "“" + m.groupValues[1] + "” · 本周上午出现 " + m.groupValues[2] + " 次" },
+        Regex("“(.+)” · (\\d+) times this week, in the afternoon") to { m: MatchResult -> "“" + m.groupValues[1] + "” · 本周下午出现 " + m.groupValues[2] + " 次" },
+        Regex("“(.+)” · (\\d+) times this week, in the evening") to { m: MatchResult -> "“" + m.groupValues[1] + "” · 本周傍晚出现 " + m.groupValues[2] + " 次" },
+        Regex("“(.+)” · (\\d+) times this week, at night") to { m: MatchResult -> "“" + m.groupValues[1] + "” · 本周夜间出现 " + m.groupValues[2] + " 次" },
+        Regex("Make a routine: every day at (\\d{2}:\\d{2}): (.+)") to { m: MatchResult -> "创建自动任务：每天 " + m.groupValues[1] + " 执行 " + m.groupValues[2] },
+        Regex("Permission card: (.+) \\[Allow permission\\]") to { m: MatchResult -> "权限卡片：" + m.groupValues[1] + " [授予权限]" },
+        Regex("Routine preview '(.*)': ") to { m: MatchResult -> "自动任务预览“" + m.groupValues[1] + "”：" },
+        Regex("Only the user can confirm: they tap (.+) on the card or say so themselves\\. Call again without confirmed, show the card and wait\\.") to { m: MatchResult -> "只有用户可以确认：由用户点击卡片上的 " + m.groupValues[1] + "，或亲自明确确认。请在不设置 confirmed 的情况下再次调用，显示卡片并等待。" },
         Regex("(\\d+) min ago") to { m: MatchResult -> m.groupValues[1] + " 分钟前" },
         Regex("(\\d+) h ago") to { m: MatchResult -> m.groupValues[1] + " 小时前" },
         Regex("(.+) map, (\\d+) places?") to { m: MatchResult -> m.groupValues[1] + " 地图，" + m.groupValues[2] + " 个地点" },
@@ -1185,11 +1219,11 @@ object ChineseStrings {
         Regex("OpenPhoneUse requested (\\d+)% volume\\.") to { m: MatchResult -> "OpenPhoneUse 已请求将音量设为 " + m.groupValues[1] + "%。" },
         Regex("The phone reported (\\d+)% volume\\.") to { m: MatchResult -> "手机报告当前音量为 " + m.groupValues[1] + "%。" },
         Regex("OpenPhoneUse requested (\\d+)% volume\\. The phone reported (\\d+)% afterward\\.") to { m: MatchResult -> "OpenPhoneUse 已请求将音量设为 " + m.groupValues[1] + "%，之后手机报告音量为 " + m.groupValues[2] + "%。" },
-        Regex("OpenPhoneUse requested (.+) mode\\.") to { m: MatchResult -> "OpenPhoneUse 已请求切换至 " + m.groupValues[1] + " 模式。" },
-        Regex("The phone reported (.+) mode\\.") to { m: MatchResult -> "手机报告当前为 " + m.groupValues[1] + " 模式。" },
-        Regex("OpenPhoneUse requested (.+) mode\\. The phone reported (.+) mode afterward\\.") to { m: MatchResult -> "OpenPhoneUse 已请求 " + m.groupValues[1] + " 模式，之后手机报告为 " + m.groupValues[2] + " 模式。" },
-        Regex("The phone reported (.+) mode\\. OpenPhoneUse couldn't finish setting the volume\\.") to { m: MatchResult -> "手机报告为 " + m.groupValues[1] + " 模式，但 OpenPhoneUse 未能完成音量设置。" },
-        Regex("OpenPhoneUse requested (.+) mode and couldn't finish setting the volume\\.") to { m: MatchResult -> "OpenPhoneUse 已请求 " + m.groupValues[1] + " 模式，但未能完成音量设置。" },
+        Regex("OpenPhoneUse requested (.+) mode\\.") to { m: MatchResult -> "OpenPhoneUse 已请求切换至 " + ringerLabel(m.groupValues[1]) + " 模式。" },
+        Regex("The phone reported (.+) mode\\.") to { m: MatchResult -> "手机报告当前为 " + ringerLabel(m.groupValues[1]) + " 模式。" },
+        Regex("OpenPhoneUse requested (.+) mode\\. The phone reported (.+) mode afterward\\.") to { m: MatchResult -> "OpenPhoneUse 已请求 " + ringerLabel(m.groupValues[1]) + " 模式，之后手机报告为 " + ringerLabel(m.groupValues[2]) + " 模式。" },
+        Regex("The phone reported (.+) mode\\. OpenPhoneUse couldn't finish setting the volume\\.") to { m: MatchResult -> "手机报告为 " + ringerLabel(m.groupValues[1]) + " 模式，但 OpenPhoneUse 未能完成音量设置。" },
+        Regex("OpenPhoneUse requested (.+) mode and couldn't finish setting the volume\\.") to { m: MatchResult -> "OpenPhoneUse 已请求 " + ringerLabel(m.groupValues[1]) + " 模式，但未能完成音量设置。" },
         Regex("Remind me to get ready to leave at (.+)") to { m: MatchResult -> "提醒我在 " + m.groupValues[1] + " 做好出发准备" },
         Regex("Write a message saying I can't attend conflicting event (\\d+)") to { m: MatchResult -> "撰写一条消息，说明我无法参加第 " + m.groupValues[1] + " 项冲突日程" },
         Regex("Make an album from photos (.+)") to { m: MatchResult -> "用照片 " + m.groupValues[1] + " 创建相册" },
@@ -1320,6 +1354,13 @@ object ChineseStrings {
         Regex(" \\(\\+(\\d+) more\\)") to { m: MatchResult -> "（另有 " + m.groupValues[1] + " 项）" },
         Regex("Schedule reminder: (.+)") to { m: MatchResult -> "设置提醒：" + m.groupValues[1] },
     )
+
+    private fun ringerLabel(value: String): String = when (value) {
+        "sound" -> "响铃"
+        "silent" -> "静音"
+        "vibrate" -> "振动"
+        else -> value
+    }
 
     fun translate(en: String): String {
         exact[en]?.let { return it }

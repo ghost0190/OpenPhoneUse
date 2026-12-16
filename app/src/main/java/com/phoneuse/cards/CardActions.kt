@@ -65,10 +65,11 @@ object CardActions {
     fun saveEvent() = CardAction.Prompt(tr(SAVE_EVENT_EN, SAVE_EVENT_KO))
 
     /** The save button's prompt in either language, for the confirm gate. */
-    val saveEventTexts: Set<String> get() = setOf(SAVE_EVENT_EN, SAVE_EVENT_KO)
+    val saveEventTexts: Set<String> get() = setOf(SAVE_EVENT_EN, SAVE_EVENT_KO, SAVE_EVENT_ZH)
 
     private const val SAVE_EVENT_EN = "Save this event as is"
     private const val SAVE_EVENT_KO = "이 일정 그대로 저장해줘"
+    private const val SAVE_EVENT_ZH = "按原样保存此日程"
 
     fun editEvent() = CardAction.Prompt(tr("I want to change this event", "이 일정 고칠래"))
 
@@ -134,6 +135,7 @@ object CardActions {
     private const val MAX_LABEL = 20
     const val ALBUM_ALL_EN = "Make an album from all these photos"
     const val ALBUM_ALL_KO = "이 사진 전부로 앨범 만들어줘"
+    const val ALBUM_ALL_ZH = "用所有这些照片创建相册"
 }
 
 /** What the [권한 허용] button does, kept out of the UI so the denial paths are testable. */

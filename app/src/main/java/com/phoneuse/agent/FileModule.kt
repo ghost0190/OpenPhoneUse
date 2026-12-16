@@ -78,7 +78,8 @@ internal class FileModule(private val files: FileTools?, private val gate: UserG
 
         private const val TRASH_EN = "Move to trash: "
         private const val TRASH_KO = "휴지통으로 이동: "
-        private val MORE_TAIL = Regex("""\s*(?:\(\+(\d{1,9}) more\)|\(외 (\d{1,9})개\))$""")
+        private const val TRASH_ZH = "移至回收站："
+        private val MORE_TAIL = Regex("""\s*(?:\(\+(\d{1,9}) more\)|\(외 (\d{1,9})개\)|（另有 (\d{1,9}) 项）)$""")
 
         /** The DELETE card's summary; [parseTrash] reads it back in either language. */
         fun trashSummary(paths: List<String>): String {
@@ -93,11 +94,12 @@ internal class FileModule(private val files: FileTools?, private val gate: UserG
             val list = when {
                 summary.startsWith(TRASH_KO) -> summary.removePrefix(TRASH_KO)
                 summary.startsWith(TRASH_EN) -> summary.removePrefix(TRASH_EN)
+                summary.startsWith(TRASH_ZH) -> summary.removePrefix(TRASH_ZH)
                 else -> return null
             }
             val more = MORE_TAIL.find(list)
             val body = if (more != null) list.substring(0, more.range.first) else list
-            val extra = more?.let { (it.groups[1] ?: it.groups[2])?.value?.toInt() } ?: 0
+            val extra = more?.let { (it.groups[1] ?: it.groups[2] ?: it.groups[3])?.value?.toInt() } ?: 0
             return body.split(", ").map { it.trim() }.filter { it.isNotEmpty() } to extra
         }
 
