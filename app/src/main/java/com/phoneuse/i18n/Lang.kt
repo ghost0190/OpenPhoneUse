@@ -4,7 +4,7 @@ import android.os.LocaleList
 import java.util.Locale
 
 /**
- * The app's language: English by default, Korean when the device language is Korean, Arabic when it is Arabic.
+ * The app's language: English by default, Korean when the device language is Korean, Arabic when it is Arabic, and Simplified Chinese when selected.
  *
  * User-facing text is written in place as [tr]("English", "한국어"), so both languages stay next to each other
  * and plain JVM code (routines, nudges, cards) can be localized without a Context. Arabic is looked up by the
@@ -18,27 +18,35 @@ object Lang {
     @Volatile
     var arabic: Boolean = isArabic(Locale.getDefault())
 
+    @Volatile
+    var chinese: Boolean = isSimplifiedChinese(Locale.getDefault())
+
     /** Follows [locales]' first language; called at startup and when the configuration changes. */
     fun update(locales: LocaleList) {
         val locale = locales.takeIf { !it.isEmpty }?.get(0) ?: Locale.getDefault()
         korean = isKorean(locale)
         arabic = isArabic(locale)
+        chinese = isSimplifiedChinese(locale)
     }
 
     fun isKorean(locale: Locale): Boolean = locale.language == "ko"
 
     fun isArabic(locale: Locale): Boolean = locale.language == "ar"
 
+    fun isSimplifiedChinese(locale: Locale): Boolean = locale.language == "zh" &&
+        (locale.script == "Hans" || (locale.script.isEmpty() && locale.country !in setOf("TW", "HK", "MO")))
+
     /** The language's English name, for instructions to the model. */
-    val name: String get() = if (korean) "Korean" else if (arabic) "Arabic" else "English"
+    val name: String get() = if (korean) "Korean" else if (arabic) "Arabic" else if (chinese) "Simplified Chinese" else "English"
 
     /** The language tag the model is told to answer in when the user's own words do not settle it. */
-    val tag: String get() = if (korean) "ko" else if (arabic) "ar" else "en"
+    val tag: String get() = if (korean) "ko" else if (arabic) "ar" else if (chinese) "zh-CN" else "en"
 }
 
-/** [en], or [ko] when the app runs in Korean, or its Arabic text when it runs in Arabic (English if it has none). */
+/** [en], or [ko] when the app runs in Korean, or its Arabic text when it runs in Arabic (English if it has none), or Simplified Chinese. */
 fun tr(en: String, ko: String): String = when {
     Lang.korean -> ko
     Lang.arabic -> ArabicStrings.translate(en)
+    Lang.chinese -> ChineseStrings.translate(en)
     else -> en
 }
