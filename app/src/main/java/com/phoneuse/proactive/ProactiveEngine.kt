@@ -377,6 +377,7 @@ object ProactiveEngine {
     /** "11월 5일 목요일", or "Thu, Nov 5". */
     private fun dayText(day: LocalDate): String =
         if (Lang.korean) "${day.monthValue}월 ${day.dayOfMonth}일 ${weekday(day)}"
+        else if (Lang.chinese) day.format(java.time.format.DateTimeFormatter.ofPattern("M月d日 EEE", Locale.SIMPLIFIED_CHINESE))
         else day.format(java.time.format.DateTimeFormatter.ofPattern("EEE, MMM d", Locale.ENGLISH))
 
     /** AskKinds.band (kept Korean in the data) as "in the morning". */

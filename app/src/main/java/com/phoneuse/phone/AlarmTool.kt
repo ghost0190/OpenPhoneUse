@@ -1,6 +1,7 @@
 package com.phoneuse.phone
 
 import com.phoneuse.i18n.tr
+import com.phoneuse.i18n.Lang
 import kotlinx.coroutines.delay
 import java.time.DayOfWeek
 import java.time.ZonedDateTime
@@ -147,10 +148,23 @@ class AlarmTool(
         val TIMER_PREFIX get() = "" + tr("Start timer: ", "타이머 시작: ")
 
         fun alarmSummary(time: String, days: List<DayOfWeek>, label: String) =
-            "$ALARM_PREFIX$time\n${if (days.isEmpty()) "" else tr(daysText(days, korean = false), daysText(days, korean = true))}\n$label"
+            "$ALARM_PREFIX$time\n${if (days.isEmpty()) "" else if (Lang.chinese && !Lang.korean) chineseDays(days) else tr(daysText(days, korean = false), daysText(days, korean = true))}\n$label"
 
         fun timerSummary(seconds: Int, label: String) =
-            "$TIMER_PREFIX${tr(duration(seconds, korean = false), duration(seconds, korean = true))}\n$label"
+            "$TIMER_PREFIX${if (Lang.chinese && !Lang.korean) chineseDuration(seconds) else tr(duration(seconds, korean = false), duration(seconds, korean = true))}\n$label"
+
+        private fun chineseDays(days: List<DayOfWeek>): String = when {
+            days.size == 7 -> "每天"
+            days == WEEKDAYS -> "工作日"
+            days == WEEKEND -> "周末"
+            else -> "每周" + days.joinToString("、") {
+                it.getDisplayName(TextStyle.SHORT, Locale.SIMPLIFIED_CHINESE)
+            }
+        }
+
+        private fun chineseDuration(seconds: Int): String =
+            listOf(seconds / 3600 to "小时", seconds % 3600 / 60 to "分钟", seconds % 60 to "秒")
+                .filter { it.first > 0 }.joinToString(" ") { "${it.first}${it.second}" }
 
         private fun hm(h: Int, m: Int) = "%02d:%02d".format(h, m)
 
