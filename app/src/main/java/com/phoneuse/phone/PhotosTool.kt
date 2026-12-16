@@ -1,5 +1,7 @@
 package com.phoneuse.phone
 
+import com.phoneuse.i18n.zhText
+
 import com.phoneuse.i18n.Lang
 import com.phoneuse.i18n.tr
 import com.phoneuse.cards.CardSpec
@@ -192,7 +194,7 @@ class PhotosTool(
         val q = if (placeName == null) {
             query
         } else {
-            val box = bounds?.bounds(placeName) ?: return PhoneReply.Failed("'$placeName' 장소를 찾지 못했어요. 나라·도시 이름으로 다시 찾아보세요.")
+            val box = bounds?.bounds(placeName) ?: return PhoneReply.Failed(zhText("'$placeName' 장소를 찾지 못했어요. 나라·도시 이름으로 다시 찾아보세요.", "找不到地点“$placeName”。请尝试使用国家或城市名称。"))
             query.copy(box = box)
         }
         val rows: List<PhotoRow>
@@ -243,26 +245,26 @@ class PhotosTool(
     private fun round3(x: Double) = Math.round(x * 1000) / 1000.0
 
     suspend fun look(uris: List<String>, question: String): PhoneReply {
-        if (uris.isEmpty() || uris.size > MAX_LOOK) return PhoneReply.Failed("uris는 1–${MAX_LOOK}개여야 해요 (${uris.size}개)")
-        uris.firstOrNull { !isPhotoUri(it) }?.let { return PhoneReply.Failed("사진 보관함(content://media/…) 주소가 아니에요: $it") }
+        if (uris.isEmpty() || uris.size > MAX_LOOK) return PhoneReply.Failed(zhText("uris는 1–${MAX_LOOK}개여야 해요 (${uris.size}개)", "uris 必须包含 1–${MAX_LOOK} 项（当前 ${uris.size} 项）"))
+        uris.firstOrNull { !isPhotoUri(it) }?.let { return PhoneReply.Failed(zhText("사진 보관함(content://media/…) 주소가 아니에요: $it", "不是相册地址（content://media/…）：$it")) }
         val q = question.trim().ifEmpty { return PhoneReply.Failed("question required") }
-        val eyes = vision ?: return PhoneReply.Failed("사진을 볼 수 없어요")
+        val eyes = vision ?: return PhoneReply.Failed(zhText("사진을 볼 수 없어요", "无法查看照片"))
         if (!source.canRead()) return readPermission()
         val pairs = try {
             uris.mapNotNull { u -> source.thumbnail(u, THUMB_EDGE)?.let { u to it } }
         } catch (e: SecurityException) {
             return readPermission()
         }
-        if (pairs.isEmpty()) return PhoneReply.Failed("사진을 읽지 못했어요 (지워졌을 수 있어요)")
+        if (pairs.isEmpty()) return PhoneReply.Failed(zhText("사진을 읽지 못했어요 (지워졌을 수 있어요)", "无法读取照片（可能已删除）"))
         val answer = eyes.look(q, pairs.map { it.second })
         val numbered = pairs.mapIndexed { i, (u, _) -> "${i + 1}. $u" }.joinToString("\n")
         return PhoneReply.Ok("사진 번호:\n$numbered\n\n본 결과: $answer")
     }
 
     suspend fun album(name: String, uris: List<String>, confirmed: Boolean): PhoneReply {
-        val clean = albumName(name) ?: return PhoneReply.Failed("앨범 이름이 잘못됐어요 ($name)")
-        if (uris.isEmpty() || uris.size > PhotosCard.MAX_PHOTOS) return PhoneReply.Failed("uris는 1–${PhotosCard.MAX_PHOTOS}개여야 해요")
-        uris.firstOrNull { !isPhotoUri(it) }?.let { return PhoneReply.Failed("사진 보관함(content://media/…) 주소가 아니에요: $it") }
+        val clean = albumName(name) ?: return PhoneReply.Failed(zhText("앨범 이름이 잘못됐어요 ($name)", "相册名称无效（$name）"))
+        if (uris.isEmpty() || uris.size > PhotosCard.MAX_PHOTOS) return PhoneReply.Failed(zhText("uris는 1–${PhotosCard.MAX_PHOTOS}개여야 해요", "uris 必须包含 1–${PhotosCard.MAX_PHOTOS} 项"))
+        uris.firstOrNull { !isPhotoUri(it) }?.let { return PhoneReply.Failed(zhText("사진 보관함(content://media/…) 주소가 아니에요: $it", "不是相册地址（content://media/…）：$it")) }
         if (!source.canRead()) return readPermission()
         val wanted = uris.distinct()
         val shown = priorCards().filterIsInstance<PhotosCard>().flatMapTo(HashSet()) { it.uris }
@@ -277,7 +279,7 @@ class PhotosTool(
             )
         }
         if (!shown.containsAll(wanted)) {
-            return PhoneReply.Failed("사용자가 카드에서 본 사진이 아니에요. confirmed 없이 불러 카드를 먼저 보여주세요.")
+            return PhoneReply.Failed(zhText("사용자가 카드에서 본 사진이 아니에요. confirmed 없이 불러 카드를 먼저 보여주세요.", "这些照片不是用户在卡片中看到的照片。请在不设置 confirmed 的情况下重新调用，先展示卡片。"))
         }
         val copied = try {
             source.copyToAlbum(clean, wanted)
@@ -285,13 +287,13 @@ class PhotosTool(
             return readPermission()
         }
         val outcome = PhoneOutcome.photosCopied(copied, wanted.size)
-        if (copied == 0) return PhoneReply.Failed("사진을 복사하지 못했어요", outcome)
+        if (copied == 0) return PhoneReply.Failed(zhText("사진을 복사하지 못했어요", "无法复制照片"), outcome)
         val missed = if (copied < wanted.size) " (${wanted.size - copied}장은 읽지 못했어요)" else ""
         return PhoneReply.Ok("OK: 앨범 '$clean'에 ${copied}장을 복사했어요 (Pictures/$clean, 원본은 그대로)$missed.", outcome = outcome)
     }
 
     suspend fun wallpaper(uri: String, confirm: suspend (String) -> Boolean): PhoneReply {
-        if (!isPhotoUri(uri)) return PhoneReply.Failed("사진 보관함(content://media/…) 주소가 아니에요: $uri")
+        if (!isPhotoUri(uri)) return PhoneReply.Failed(zhText("사진 보관함(content://media/…) 주소가 아니에요: $uri", "不是相册地址（content://media/…）：$uri"))
         if (!source.canRead()) return readPermission()
         // Name the photo as the user sees it: its number on the latest photo card that has it.
         val card = priorCards().filterIsInstance<PhotosCard>().lastOrNull { uri in it.uris }
@@ -301,7 +303,7 @@ class PhotosTool(
             tr("photo $number on the '${title ?: "Photos"}' card", "'${title ?: "사진"}' 카드의 사진 ${number}번")
         } ?: tr("a photo not on a card", "카드에 없는 사진")
         if (!confirm(tr("Change home screen wallpaper: $which", "홈 화면 배경화면 바꾸기: $which"))) return PhoneReply.Cancelled
-        return if (source.setWallpaper(uri)) PhoneReply.Ok("OK: 홈 화면 배경화면을 바꿨어요.") else PhoneReply.Failed("배경화면을 바꾸지 못했어요")
+        return if (source.setWallpaper(uri)) PhoneReply.Ok(zhText("OK: 홈 화면 배경화면을 바꿨어요.", "OK: 已更改主屏幕壁纸。")) else PhoneReply.Failed(zhText("배경화면을 바꾸지 못했어요", "无法更改壁纸"))
     }
 
     private fun readPermission() = PhoneReply.PermissionNeeded(LABEL, source.readPermissions)

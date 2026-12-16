@@ -1,5 +1,7 @@
 package com.phoneuse.phone
 
+import com.phoneuse.i18n.zhText
+
 import android.view.KeyEvent
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -109,9 +111,9 @@ class ControlsTool(
 ) {
     fun flashlight(on: Boolean): PhoneReply = when (source.torch(on)) {
         TorchResult.DONE -> PhoneReply.Ok(if (on) "OK: 손전등을 켰어요" else "OK: 손전등을 껐어요", outcome = PhoneOutcome.flashlightRequested(on))
-        TorchResult.NO_FLASH -> PhoneReply.Failed("이 휴대폰에는 손전등(카메라 플래시)이 없어요")
-        TorchResult.IN_USE -> PhoneReply.Failed("다른 앱이 카메라를 쓰고 있어 손전등을 바꿀 수 없어요. 카메라를 쓰는 앱을 닫고 다시 하세요.")
-        TorchResult.FAILED -> PhoneReply.Failed("손전등을 바꾸지 못했어요")
+        TorchResult.NO_FLASH -> PhoneReply.Failed(zhText("이 휴대폰에는 손전등(카메라 플래시)이 없어요", "此手机没有手电筒（相机闪光灯）"))
+        TorchResult.IN_USE -> PhoneReply.Failed(zhText("다른 앱이 카메라를 쓰고 있어 손전등을 바꿀 수 없어요. 카메라를 쓰는 앱을 닫고 다시 하세요.", "其他应用正在使用相机，无法切换手电筒。请关闭占用相机的应用后重试。"))
+        TorchResult.FAILED -> PhoneReply.Failed(zhText("손전등을 바꾸지 못했어요", "无法切换手电筒"))
     }
 
     /** Sets [stream]'s level to [percent] of its maximum and/or the ringer mode; a blank [stream] is media. */
@@ -123,7 +125,7 @@ class ControlsTool(
         }
         if (percent == null && mode == null) return PhoneReply.Failed("percent or ringer required")
         if (percent != null && percent !in 0..100) return PhoneReply.Failed("percent must be 0-100")
-        if (source.volumeFixed()) return PhoneReply.Failed("이 기기는 음량이 고정되어 있어 바꿀 수 없어요")
+        if (source.volumeFixed()) return PhoneReply.Failed(zhText("이 기기는 음량이 고정되어 있어 바꿀 수 없어요", "此设备的音量固定，无法调整"))
 
         var levelNow: String? = null
         var ringerBeforeFailure: PhoneOutcome? = null
@@ -195,7 +197,7 @@ class ControlsTool(
             source.mediaKey(a.keyCode)
             MediaRequest.Sent(a)
         } catch (e: RuntimeException) {
-            MediaRequest.Rejected(PhoneReply.Failed("미디어 버튼을 보내지 못했어요"))
+            MediaRequest.Rejected(PhoneReply.Failed(zhText("미디어 버튼을 보내지 못했어요", "无法发送媒体控制指令")))
         }
     }
 
@@ -231,7 +233,7 @@ class ControlsTool(
             // Decimal gigabytes with one decimal, as the phone's own storage screen counts.
             read { source.freeStorageBytes() }?.takeIf { it >= 0 }?.let { put("storage_free_gb", (it / 1e8).roundToLong() / 10.0) }
         }
-        if (json.isEmpty()) return PhoneReply.Failed("휴대폰 상태를 읽지 못했어요")
+        if (json.isEmpty()) return PhoneReply.Failed(zhText("휴대폰 상태를 읽지 못했어요", "无法读取手机状态"))
         return PhoneReply.Ok(json.toString())
     }
 

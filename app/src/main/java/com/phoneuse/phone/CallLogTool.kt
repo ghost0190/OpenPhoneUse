@@ -1,5 +1,7 @@
 package com.phoneuse.phone
 
+import com.phoneuse.i18n.zhText
+
 import com.phoneuse.i18n.tr
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -53,7 +55,7 @@ class CallLogTool(private val source: CallLogSource, private val now: () -> Zone
             // Revoked between the check and the read.
             return PhoneReply.PermissionNeeded(LABEL, PERMISSIONS)
         } catch (e: RuntimeException) {
-            return PhoneReply.Failed("통화 기록을 읽지 못했어요")
+            return PhoneReply.Failed(zhText("통화 기록을 읽지 못했어요", "无法读取通话记录"))
         }
         if (calls.isEmpty()) return PhoneReply.Ok("결과 없음: 최근 ${back}일 동안 ${EMPTY.getValue(wanted)} 없어요.")
         return PhoneReply.Ok(

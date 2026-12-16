@@ -1,5 +1,7 @@
 package com.phoneuse.phone
 
+import com.phoneuse.i18n.zhText
+
 import com.phoneuse.i18n.tr
 import com.phoneuse.cards.CardSpec
 import com.phoneuse.cards.EventCard
@@ -60,15 +62,15 @@ object EventPreview {
     /** The draft read, or a reason it cannot be. A date-only event runs to the end of its (inclusive) last day. */
     internal fun normalize(d: EventDraft): Result<NormalEvent> {
         val title = d.title.replace(Regex("\\s+"), " ").trim()
-        if (title.isEmpty()) return fail("title이 비었어요")
-        if (title.length > MAX_TITLE) return fail("title이 너무 길어요 (최대 ${MAX_TITLE}자)")
-        val start = parseIso(d.start) ?: return fail("start는 ISO 날짜·시간이어야 해요 (${d.start})")
-        var end = parseIso(d.end) ?: return fail("end는 ISO 날짜·시간이어야 해요 (${d.end})")
+        if (title.isEmpty()) return fail(zhText("title이 비었어요", "title 为空"))
+        if (title.length > MAX_TITLE) return fail(zhText("title이 너무 길어요 (최대 ${MAX_TITLE}자)", "title 过长（最多 ${MAX_TITLE} 个字符）"))
+        val start = parseIso(d.start) ?: return fail(zhText("start는 ISO 날짜·시간이어야 해요 (${d.start})", "start 必须是 ISO 日期时间（${d.start}）"))
+        var end = parseIso(d.end) ?: return fail(zhText("end는 ISO 날짜·시간이어야 해요 (${d.end})", "end 必须是 ISO 日期时间（${d.end}）"))
         val allDay = !d.start.contains('T') && !d.end.contains('T')
-        if (end.isBefore(start)) return fail("end가 start보다 앞이에요")
+        if (end.isBefore(start)) return fail(zhText("end가 start보다 앞이에요", "end 早于 start"))
         // Stored all-day ends are exclusive midnights.
         if (allDay) end = end.toLocalDate().plusDays(1).atStartOfDay()
-        if (d.reminderMin != null && d.reminderMin !in 0..MAX_REMINDER_MIN) return fail("reminder_min은 0–$MAX_REMINDER_MIN 이어야 해요")
+        if (d.reminderMin != null && d.reminderMin !in 0..MAX_REMINDER_MIN) return fail(zhText("reminder_min은 0–$MAX_REMINDER_MIN 이어야 해요", "reminder_min 必须为 0–$MAX_REMINDER_MIN"))
         val location = d.location?.replace(Regex("\\s+"), " ")?.trim()?.takeIf { it.isNotEmpty() }?.take(MAX_LOCATION)
         return Result.success(NormalEvent(title, start, end, allDay, location, d.reminderMin))
     }
@@ -116,19 +118,19 @@ object Overlaps {
  */
 class CalendarTool(private val source: CalendarSource, private val priorCards: suspend () -> List<CardSpec>) {
     fun list(from: String, to: String): PhoneReply {
-        val start = parseIso(from) ?: return PhoneReply.Failed("from은 ISO 날짜·시간이어야 해요 ($from)")
-        val endRaw = parseIso(to) ?: return PhoneReply.Failed("to는 ISO 날짜·시간이어야 해요 ($to)")
+        val start = parseIso(from) ?: return PhoneReply.Failed(zhText("from은 ISO 날짜·시간이어야 해요 ($from)", "from 必须是 ISO 日期时间（$from）"))
+        val endRaw = parseIso(to) ?: return PhoneReply.Failed(zhText("to는 ISO 날짜·시간이어야 해요 ($to)", "to 必须是 ISO 日期时间（$to）"))
         // A date-only end means the whole of that day.
         val end = if (to.contains('T')) endRaw else endRaw.plusDays(1)
-        if (!end.isAfter(start)) return PhoneReply.Failed("to가 from보다 앞이에요")
-        if (ChronoUnit.DAYS.between(start, end) > MAX_DAYS) return PhoneReply.Failed("한 번에 ${MAX_DAYS}일까지만 볼 수 있어요")
+        if (!end.isAfter(start)) return PhoneReply.Failed(zhText("to가 from보다 앞이에요", "to 早于 from"))
+        if (ChronoUnit.DAYS.between(start, end) > MAX_DAYS) return PhoneReply.Failed(zhText("한 번에 ${MAX_DAYS}일까지만 볼 수 있어요", "每次最多查看 ${MAX_DAYS} 天"))
         if (!source.canRead()) return PhoneReply.PermissionNeeded(LABEL, READ_PERMISSIONS)
         val events = try {
             source.events(start, end)
         } catch (e: SecurityException) {
             return PhoneReply.PermissionNeeded(LABEL, READ_PERMISSIONS)
         }.sortedBy { it.start }
-        if (events.isEmpty()) return PhoneReply.Ok("일정 없음 ($from – $to)")
+        if (events.isEmpty()) return PhoneReply.Ok(zhText("일정 없음 ($from – $to)", "没有日程（$from – $to）"))
         return PhoneReply.Ok(
             buildJsonArray {
                 for (ev in events.take(MAX_EVENTS)) {
@@ -192,10 +194,10 @@ class CalendarTool(private val source: CalendarSource, private val priorCards: s
         if (!source.canRead() || !source.canWrite()) return permission()
         return try {
             val same = source.events(ev.start, end(ev)).any { it.title == ev.title && it.start == ev.start && it.end == ev.end }
-            if (same) return PhoneReply.Ok("이미 저장된 일정이에요. 다시 저장하지 않았어요.")
+            if (same) return PhoneReply.Ok(zhText("이미 저장된 일정이에요. 다시 저장하지 않았어요.", "该日程已保存，未重复保存。"))
             source.insert(ev.title, ev.start, ev.end, ev.location, ev.reminderMin, ev.allDay)
-                ?: return PhoneReply.Failed("일정을 저장할 캘린더가 없어요. 사용자에게 캘린더 앱에서 계정을 추가해 달라고 하세요.")
-            PhoneReply.Ok("OK: 캘린더에 '${ev.title}' 일정을 저장했어요 (${iso(ev.start, ev.allDay)}).")
+                ?: return PhoneReply.Failed(zhText("일정을 저장할 캘린더가 없어요. 사용자에게 캘린더 앱에서 계정을 추가해 달라고 하세요.", "没有可保存日程的日历。请让用户在日历应用中添加账号。"))
+            PhoneReply.Ok(zhText("OK: 캘린더에 '${ev.title}' 일정을 저장했어요 (${iso(ev.start, ev.allDay)}).", "OK: 已将日程“${ev.title}”保存至日历（${iso(ev.start, ev.allDay)}）。"))
         } catch (e: SecurityException) {
             permission()
         }

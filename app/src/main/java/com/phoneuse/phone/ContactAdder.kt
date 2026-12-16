@@ -1,5 +1,7 @@
 package com.phoneuse.phone
 
+import com.phoneuse.i18n.zhText
+
 import com.phoneuse.i18n.tr
 
 /** Saving to the phone's contacts; Android's is [AndroidContactWriter]. */
@@ -19,14 +21,14 @@ class ContactAdder(private val writer: ContactWriter, private val existing: Cont
     suspend fun add(name: String, phone: String, email: String?, confirm: suspend (number: String, summary: String) -> Boolean): PhoneReply {
         val who = name.replace(Regex("\\s+"), " ").trim()
         if (who.isEmpty()) return PhoneReply.Failed("name required")
-        if (who.length > MAX_NAME) return PhoneReply.Failed("이름이 너무 길어요 (최대 ${MAX_NAME}자)")
-        val number = SmsTool.normalizeNumber(phone) ?: return PhoneReply.Failed("phone은 전화번호여야 해요 ($phone)")
+        if (who.length > MAX_NAME) return PhoneReply.Failed(zhText("이름이 너무 길어요 (최대 ${MAX_NAME}자)", "姓名过长（最多 ${MAX_NAME} 个字符）"))
+        val number = SmsTool.normalizeNumber(phone) ?: return PhoneReply.Failed(zhText("phone은 전화번호여야 해요 ($phone)", "phone 必须是电话号码（$phone）"))
         val mail = email?.trim()?.takeIf { it.isNotEmpty() }
         if (mail != null && ('@' !in mail || mail.length > MAX_EMAIL || mail.any { it.isWhitespace() })) {
-            return PhoneReply.Failed("email은 이메일 주소여야 해요 ($mail)")
+            return PhoneReply.Failed(zhText("email은 이메일 주소여야 해요 ($mail)", "email 必须是电子邮件地址（$mail）"))
         }
         if (!writer.canWrite()) return PhoneReply.PermissionNeeded(LABEL, PERMISSIONS)
-        if (alreadySaved(who, number)) return PhoneReply.Ok("이미 저장됨: '$who' 연락처에 $number 번호가 이미 있어요. 새로 저장하지 않았어요.")
+        if (alreadySaved(who, number)) return PhoneReply.Ok(zhText("이미 저장됨: '$who' 연락처에 $number 번호가 이미 있어요. 새로 저장하지 않았어요.", "已保存：联系人“$who”已有号码 $number，未重复保存。"))
         if (!confirm(number, confirmSummary(who, number, mail))) return PhoneReply.Cancelled
         val saved = try {
             writer.insert(who, number, mail)
@@ -36,8 +38,8 @@ class ContactAdder(private val writer: ContactWriter, private val existing: Cont
         } catch (e: Exception) {
             false
         }
-        if (!saved) return PhoneReply.Failed("연락처를 저장하지 못했어요")
-        return PhoneReply.Ok("OK: '$who' ($number) 연락처를 저장했어요.")
+        if (!saved) return PhoneReply.Failed(zhText("연락처를 저장하지 못했어요", "无法保存联系人"))
+        return PhoneReply.Ok(zhText("OK: '$who' ($number) 연락처를 저장했어요.", "OK: 已保存联系人“$who”（$number）。"))
     }
 
     /** Whether a contact found by [name] already has [number]. Not readable (no READ_CONTACTS) counts as no. */

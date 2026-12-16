@@ -1,5 +1,7 @@
 package com.phoneuse.phone
 
+import com.phoneuse.i18n.zhText
+
 import com.phoneuse.i18n.tr
 import com.phoneuse.i18n.Lang
 import kotlinx.coroutines.delay
@@ -68,7 +70,7 @@ class AlarmTool(
         val first = firstRing(hour, minute, onDays)
         // An alarm already due at that very minute looks the same afterwards, so it cannot prove the new one.
         val already = source.next()?.let { sameMinute(it, first) } == true
-        if (!source.set(hour, minute, name, onDays)) return PhoneReply.Failed("알람을 맞출 시계 앱이 없어요")
+        if (!source.set(hour, minute, name, onDays)) return PhoneReply.Failed(zhText("알람을 맞출 시계 앱이 없어요", "没有可设置闹钟的时钟应用"))
         onRequested()
         val what = listOfNotNull(onDays.takeIf { it.isNotEmpty() }?.let { daysText(it, korean = true) }, name.ifEmpty { null })
             .joinToString(", ").let { if (it.isEmpty()) "" else " ($it)" }
@@ -110,7 +112,7 @@ class AlarmTool(
         if (!confirm(timerSummary(seconds, name))) return PhoneReply.Cancelled
         // Read before the request: the clock app may come to the front after it.
         val inFront = source.inFront()
-        if (!source.timer(seconds, name)) return PhoneReply.Failed("타이머를 시작할 시계 앱이 없어요")
+        if (!source.timer(seconds, name)) return PhoneReply.Failed(zhText("타이머를 시작할 시계 앱이 없어요", "没有可启动计时器的时钟应用"))
         val length = duration(seconds, korean = true)
         val named = if (name.isEmpty()) "" else " ($name)"
         if (inFront) return PhoneReply.Ok("OK: $length 타이머를 시작했어요$named", outcome = PhoneOutcome.timerRequested)

@@ -1,5 +1,7 @@
 package com.phoneuse.phone
 
+import com.phoneuse.i18n.zhText
+
 import com.phoneuse.i18n.tr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -44,10 +46,10 @@ class CallTool(
 
     private suspend fun request(who: Recipient.Found, confirm: suspend (Recipient.Found, String) -> Boolean): PhoneReply? {
         if (!source.canCall()) return NEEDED
-        if (source.inCall()) return PhoneReply.Failed("이미 통화 중이라 새로 걸지 않았어요")
+        if (source.inCall()) return PhoneReply.Failed(zhText("이미 통화 중이라 새로 걸지 않았어요", "当前正在通话，未拨打新电话"))
         if (!confirm(who, confirmSummary(who))) return PhoneReply.Cancelled
         try {
-            if (!source.call(who.number)) return PhoneReply.Failed("이 기기에서는 전화를 걸 수 없어요")
+            if (!source.call(who.number)) return PhoneReply.Failed(zhText("이 기기에서는 전화를 걸 수 없어요", "此设备无法拨打电话"))
         } catch (e: SecurityException) {
             return NEEDED
         }

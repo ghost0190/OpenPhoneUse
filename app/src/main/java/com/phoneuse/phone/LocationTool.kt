@@ -1,5 +1,7 @@
 package com.phoneuse.phone
 
+import com.phoneuse.i18n.zhText
+
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -61,13 +63,13 @@ class LocationTool(
 ) {
     suspend fun get(): LocationReply {
         if (!source.hasPermission()) return LocationReply.PermissionNeeded
-        if (!source.isEnabled()) return LocationReply.Failed("위치가 꺼져 있어요. 사용자에게 빠른 설정에서 위치를 켜 달라고 하세요.")
+        if (!source.isEnabled()) return LocationReply.Failed(zhText("위치가 꺼져 있어요. 사용자에게 빠른 설정에서 위치를 켜 달라고 하세요.", "定位已关闭，请让用户在快捷设置中开启定位。"))
         val fix = try {
             source.current()
         } catch (e: SecurityException) {
             // Revoked between the check and the read.
             return LocationReply.PermissionNeeded
-        } ?: return LocationReply.Failed("위치를 아직 못 잡았어요. 잠시 뒤 다시 시도하세요.")
+        } ?: return LocationReply.Failed(zhText("위치를 아직 못 잡았어요. 잠시 뒤 다시 시도하세요.", "尚未获取位置，请稍后重试。"))
         val address = reverse?.let {
             try {
                 it(fix.lat, fix.lng)

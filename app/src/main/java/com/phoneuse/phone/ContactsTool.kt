@@ -1,5 +1,7 @@
 package com.phoneuse.phone
 
+import com.phoneuse.i18n.zhText
+
 import com.phoneuse.i18n.tr
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
@@ -29,7 +31,7 @@ class ContactsTool(private val source: ContactsSource) {
             // Revoked between the check and the read.
             return PhoneReply.PermissionNeeded(LABEL, PERMISSIONS)
         }
-        if (hits.isEmpty()) return PhoneReply.Ok("결과 없음: '$query' 이름의 연락처가 없어요.")
+        if (hits.isEmpty()) return PhoneReply.Ok(zhText("결과 없음: '$query' 이름의 연락처가 없어요.", "没有结果：未找到名为“$query”的联系人。"))
         return PhoneReply.Ok(
             buildJsonArray {
                 for (c in hits.take(MAX)) {

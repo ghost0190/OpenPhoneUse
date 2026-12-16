@@ -1,5 +1,7 @@
 package com.phoneuse.phone
 
+import com.phoneuse.i18n.zhText
+
 import com.phoneuse.i18n.tr
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -44,7 +46,7 @@ class SmsTool(
         } catch (e: SecurityException) {
             return READ_NEEDED
         }
-        if (hits.isEmpty()) return MessagingReply.Ok(if (q == null) "최근 ${d}일 동안 문자가 없어요." else "최근 ${d}일 문자 중 '$q'가 들어간 것이 없어요.")
+        if (hits.isEmpty()) return MessagingReply.Ok(if (q == null) zhText("최근 ${d}일 동안 문자가 없어요.", "最近 ${d} 天没有短信。") else zhText("최근 ${d}일 문자 중 '$q'가 들어간 것이 없어요.", "最近 ${d} 天没有包含“$q”的短信。"))
         return MessagingReply.Ok(
             buildJsonArray {
                 for (m in hits) {
@@ -71,14 +73,14 @@ class SmsTool(
             Recipient.NeedsContacts -> return MessagingReply.PermissionNeeded(ContactsTool.LABEL, ContactsTool.PERMISSIONS)
         }
         val text = body.trim()
-        if (text.isEmpty()) return MessagingReply.Failed("body가 비었어요")
-        if (text.length > MAX_SEND) return MessagingReply.Failed("문자가 너무 길어요 (최대 ${MAX_SEND}자)")
+        if (text.isEmpty()) return MessagingReply.Failed(zhText("body가 비었어요", "body 为空"))
+        if (text.length > MAX_SEND) return MessagingReply.Failed(zhText("문자가 너무 길어요 (최대 ${MAX_SEND}자)", "短信过长（最多 ${MAX_SEND} 个字符）"))
         if (!source.canSend()) return SEND_NEEDED
         // The whole text and the number actually sent: the card is the only check on what goes out.
         if (!confirm(who, confirmSummary(who.shown, text))) return MessagingReply.Cancelled
         return try {
             source.send(who.number, text)
-            MessagingReply.Ok("OK: ${who.shown}에 문자를 보냈어요.")
+            MessagingReply.Ok(zhText("OK: ${who.shown}에 문자를 보냈어요.", "OK: 已向 ${who.shown} 发送短信。"))
         } catch (e: SecurityException) {
             SEND_NEEDED
         } catch (e: java.io.IOException) {
