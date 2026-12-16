@@ -42,6 +42,11 @@ class ChineseTest {
         assertEquals("第 4 步", ChineseStrings.translate("Step 4"))
         assertEquals("手机报告当前音量为 50%。", ChineseStrings.translate("The phone reported 50% volume."))
         assertEquals("3 条需要回复 →", ChineseStrings.translate("3 need reply →"))
+        assertEquals("5 分钟前", ChineseStrings.translate("5 min ago"))
+        assertEquals("Office 地图，2 个地点", ChineseStrings.translate("Office map, 2 places"))
+        assertEquals("模型调用失败：HTTP 500", ChineseStrings.translate("Model call failed: HTTP 500"))
+        assertEquals("MCP 服务器错误（HTTP 401）", ChineseStrings.translate("MCP server error (HTTP 401)"))
+        assertEquals("将 2 个文件移至回收站？", ChineseStrings.translate("Move 2 files to the trash?"))
         Lang.chinese = false
         assertEquals("Settings", tr("Settings", "설정"))
     }

@@ -353,7 +353,8 @@ fun SettingsScreen(
                             exporting = true
                             scope.launch {
                                 val message = try {
-                                    tr("Saved to Downloads · ${onExport()}", "다운로드 폴더에 저장했어요 · ${onExport()}")
+                                    val saved = onExport()
+                                    tr("Saved to Downloads · $saved", "다운로드 폴더에 저장했어요 · $saved")
                                 } catch (e: CancellationException) {
                                     throw e
                                 } catch (e: Exception) {

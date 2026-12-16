@@ -22,7 +22,7 @@ jobs:
 
       - name: Audit Chinese translation coverage
         run: |
-          python3 scripts/audit_zh_cn.py > zh-cn-audit.txt
+          python3 scripts/audit_zh_cn.py --strict > zh-cn-audit.txt
           cat zh-cn-audit.txt
 
       - name: Upload Chinese translation audit

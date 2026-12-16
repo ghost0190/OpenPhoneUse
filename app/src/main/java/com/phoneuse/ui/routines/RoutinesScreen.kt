@@ -69,6 +69,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.TextStyle
 import java.util.Locale
+import com.phoneuse.i18n.Lang
 
 /**
  * Board Routines: a sentence box (sent to the chat, where make_routine shows a preview), a suggestion, the routines
@@ -364,7 +365,7 @@ private fun whenRan(at: Long): String {
     return when (t.toLocalDate()) {
         today -> tr("Today $clock", "오늘 $clock")
         today.minusDays(1) -> tr("Yesterday $clock", "어제 $clock")
-        else -> tr("${t.month.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)} ${t.dayOfMonth} $clock", "${t.monthValue}월 ${t.dayOfMonth}일 $clock")
+        else -> if (Lang.chinese && !Lang.korean) "${t.monthValue}月${t.dayOfMonth}日 $clock" else tr("${t.month.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)} ${t.dayOfMonth} $clock", "${t.monthValue}월 ${t.dayOfMonth}일 $clock")
     }
 }
 

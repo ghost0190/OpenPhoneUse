@@ -58,9 +58,9 @@ fun EventCardView(card: EventCard, onAction: (CardAction) -> Unit, modifier: Mod
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
-                        Text(start.dayOfWeek.getDisplayName(TextStyle.SHORT, if (Lang.korean) Locale.KOREAN else Locale.ENGLISH), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = c.onPrimary)
+                        Text(start.dayOfWeek.getDisplayName(TextStyle.SHORT, when { Lang.korean -> Locale.KOREAN; Lang.chinese -> Locale.SIMPLIFIED_CHINESE; else -> Locale.ENGLISH }), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = c.onPrimary)
                         Text("${start.dayOfMonth}", style = MonoStyle, fontSize = 24.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold, color = c.onPrimary)
-                        Text(if (Lang.korean) "${start.monthValue}월" else start.month.getDisplayName(TextStyle.SHORT, Locale.ENGLISH), fontSize = 11.sp, color = c.onPrimary.copy(alpha = 0.8f))
+                        Text(when { Lang.korean -> "${start.monthValue}월"; Lang.chinese -> "${start.monthValue}月"; else -> start.month.getDisplayName(TextStyle.SHORT, Locale.ENGLISH) }, fontSize = 11.sp, color = c.onPrimary.copy(alpha = 0.8f))
                     }
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)) {

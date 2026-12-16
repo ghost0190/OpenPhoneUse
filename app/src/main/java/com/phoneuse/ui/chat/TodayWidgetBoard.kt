@@ -379,7 +379,7 @@ private fun WidgetSurface(
                 Key.DirectionRight to layout.previewMove(slot, rowStep = 0, colStep = direction),
             )
         }
-        val options = remember(layout, slot, moves, Lang.korean) {
+        val options = remember(layout, slot, moves, Lang.tag) {
             buildList {
                 fun action(label: String, after: TodayLayout?) {
                     if (after != null) add(CustomAccessibilityAction(label) { commit(layout, after); true })
