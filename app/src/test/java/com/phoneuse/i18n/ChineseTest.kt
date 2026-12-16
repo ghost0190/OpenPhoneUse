@@ -34,6 +34,7 @@ class ChineseTest {
         assertEquals("设置", tr("Settings", "설정"))
         assertEquals("3 秒", tr("3 seconds", "3초"))
         assertEquals("模型 ID（例如：gpt-4o）", ChineseStrings.translate("Model ID (e.g. gpt-4o)"))
+        assertEquals("拨打 Settings？", ChineseStrings.translate("Call Settings?"))
         assertEquals("OpenPhoneUse", tr("OpenPhoneUse", "OpenPhoneUse"))
         Lang.chinese = false
         assertEquals("Settings", tr("Settings", "설정"))
